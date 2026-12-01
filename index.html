@@ -27,7 +27,8 @@
 .gallery-crop-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:620px;margin:0 auto}.gallery-crop-tools button{font-size:14px;color:#fff}.gallery-crop-tools .gallery-crop-reset{color:#ffd60a}
 .gallery-crop-status{position:absolute;left:50%;bottom:132px;transform:translateX(-50%);max-width:min(86vw,520px);margin:0;padding:9px 13px;border-radius:999px;background:#1a1a1ae8;color:#fff;font-size:12px;text-align:center;box-shadow:0 8px 30px #0008}.gallery-crop-status:empty{display:none}
 @media(max-width:600px){.gallery-crop-stage{padding:6px}.gallery-crop-top{min-height:54px;padding-left:10px;padding-right:10px}.gallery-crop-bottom{padding-left:10px;padding-right:10px}.gallery-crop-hint{font-size:11px}.gallery-crop-adjust{gap:5px}.gallery-crop-adjust button{font-size:13px;padding:6px 10px}}
-.hero-copy{position:relative}.hero-calendar{position:absolute;top:18px;right:20px;font-size:13px;font-weight:700;color:#755d53;background:#fffdfa99;border-radius:12px;padding:8px 11px;display:grid;gap:2px;text-align:left;max-width:55%}.hero-calendar-row{display:block;white-space:nowrap;text-align:left}@media(max-width:520px){.hero-calendar{position:static;width:max-content;margin:0 0 12px auto;max-width:100%;font-size:12px}}\n</style></head>
+.hero-copy{position:relative}.hero-calendar{position:absolute;top:18px;right:20px;font-size:13px;font-weight:700;color:#755d53;background:#fffdfa99;border-radius:12px;padding:8px 11px;display:grid;gap:2px;text-align:left;max-width:55%}.hero-calendar-row{display:block;white-space:nowrap;text-align:left}@media(max-width:520px){.hero-calendar{position:static;width:max-content;margin:0 0 12px auto;max-width:100%;font-size:12px}}\n.gallery-crop-selection{position:absolute;inset:0;border:2px solid white;box-shadow:0 0 0 9999px #0009;touch-action:none;z-index:3;pointer-events:none}.gallery-crop-selection .gallery-crop-grid{border:0}.crop-handle{position:absolute;width:28px;height:28px;pointer-events:auto;touch-action:none}.crop-handle:after{content:'';position:absolute;background:#fff;border-radius:4px;box-shadow:0 1px 4px #0008}.crop-n,.crop-s{left:50%;transform:translateX(-50%)}.crop-n{top:-14px}.crop-s{bottom:-14px}.crop-n:after,.crop-s:after{width:28px;height:5px;top:12px}.crop-e,.crop-w{top:50%;transform:translateY(-50%)}.crop-e{right:-14px}.crop-w{left:-14px}.crop-e:after,.crop-w:after{height:28px;width:5px;left:12px}.crop-nw{top:-14px;left:-14px}.crop-ne{top:-14px;right:-14px}.crop-sw{bottom:-14px;left:-14px}.crop-se{bottom:-14px;right:-14px}.crop-nw:after,.crop-ne:after,.crop-sw:after,.crop-se:after{inset:7px;border:4px solid white;background:transparent;border-radius:4px}
+</style></head>
 <body><div class="shell">
 <aside class="sidebar"><div><div class="brand">kaira<span>v</span>elle</div><div class="brand-sub">tu estilo, a tu manera</div></div><div class="account-summary"><div class="profile-label">Mi perfil</div><strong id="profileName">Tu perfil</strong><span id="profileStyle">Género</span><button type="button" id="editProfile">Editar perfil</button><div class="switch creator-switch" id="creatorSwitch" hidden><button type="button" data-gender="mujer">Mujeres</button><button type="button" data-gender="hombre">Hombres</button></div><button type="button" id="logout">Cerrar sesión</button></div><nav class="nav"><button class="active" data-view="inicio"><span class="ico">⌂</span>Inicio</button><button data-view="armario"><span class="ico">▦</span>Mi armario</button><button data-view="crear"><span class="ico">✦</span>Crear outfit</button><button data-view="favoritos"><span class="ico">♡</span>Favoritos</button><button data-view="chat"><span class="ico">✉</span>Chats</button></nav><div class="sidebar-bottom"><strong>Tu estilo se queda contigo</strong>Los outfits usan tus prendas y respetan tu apariencia en la foto.</div></aside>
 <main class="main profile-loading"><div class="topline"><div class="crumb">Kairavelle <span style="color:#b0a79b">/</span> <span id="crumb">Inicio</span></div><label class="language-picker"><span>Idioma</span><select id="languageSelect" aria-label="Idioma" translate="no" onchange="window.setKivaraLanguage(this.value)"><option value="es">Español</option><option value="en">English</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="pt">Português (Brasil)</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="it">Italiano</option></select></label><div class="avatar">K</div></div><div class="mobile-creator-switch creator-switch" id="creatorSwitchMobile" hidden><div class="profile-label">Vista de creadora</div><div class="switch"><button type="button" data-gender="mujer">Mujeres</button><button type="button" data-gender="hombre">Hombres</button></div></div>
@@ -416,7 +417,7 @@ function openSavedGarmentCropper(item,url){
     done:{es:"Listo",en:"Done",ja:"完了",ko:"완료",pt:"Concluir",fr:"OK",de:"Fertig",it:"Fine"},
     rotate:{es:"↻ Girar",en:"↻ Rotate",ja:"↻ 回転",ko:"↻ 회전",pt:"↻ Girar",fr:"↻ Pivoter",de:"↻ Drehen",it:"↻ Ruota"},
     flip:{es:"⇋ Voltear",en:"⇋ Flip",ja:"⇋ 反転",ko:"⇋ 뒤집기",pt:"⇋ Espelhar",fr:"⇋ Retourner",de:"⇋ Spiegeln",it:"⇋ Rifletti"},
-    hint:{es:"Arrastra la foto · pellizca para acercar",en:"Drag the photo · pinch to zoom",ja:"写真をドラッグ・ピンチで拡大",ko:"사진을 드래그하고 손가락으로 확대",pt:"Arraste a foto · pince para ampliar",fr:"Faites glisser la photo · pincez pour zoomer",de:"Foto ziehen · mit zwei Fingern zoomen",it:"Trascina la foto · pizzica per ingrandire"}
+    hint:{es:"Arrastra los bordes para recortar",en:"Drag the photo · pinch to zoom",ja:"写真をドラッグ・ピンチで拡大",ko:"사진을 드래그하고 손가락으로 확대",pt:"Arraste a foto · pince para ampliar",fr:"Faites glisser la photo · pincez pour zoomer",de:"Foto ziehen · mit zwei Fingern zoomen",it:"Trascina la foto · pizzica per ingrandire"}
   };
   function label(group){return (labels[group]&&labels[group][lang])||(labels[group]&&labels[group].es)||"";}
   var modal=document.createElement("div");
@@ -425,7 +426,7 @@ function openSavedGarmentCropper(item,url){
   modal.setAttribute("aria-modal","true");
   modal.setAttribute("aria-label",copy.title);
   modal.innerHTML='<header class="gallery-crop-top"><button type="button" class="gallery-crop-cancel" id="cancelSavedCrop">'+uiEscape(copy.cancel)+'</button><strong>'+uiEscape(copy.title)+'</strong><button type="button" class="gallery-crop-done" id="saveSavedCrop">'+uiEscape(label("done"))+'</button></header>'+
-    '<main class="gallery-crop-stage"><div class="gallery-crop-frame" id="savedCropFrame"><img id="savedCropImage" src="'+uiEscape(url)+'" alt=""><div class="gallery-crop-grid" aria-hidden="true"></div><span class="gallery-crop-hint" id="savedCropHint">'+uiEscape(label("hint"))+'</span></div></main>'+
+    '<main class="gallery-crop-stage"><div class="gallery-crop-frame" id="savedCropFrame"><img id="savedCropImage" src="'+uiEscape(url)+'" alt=""><div class="gallery-crop-selection" id="cropSelection"><div class="gallery-crop-grid" aria-hidden="true"></div><span class="crop-handle crop-nw" data-crop-edge="nw"></span><span class="crop-handle crop-n" data-crop-edge="n"></span><span class="crop-handle crop-ne" data-crop-edge="ne"></span><span class="crop-handle crop-e" data-crop-edge="e"></span><span class="crop-handle crop-se" data-crop-edge="se"></span><span class="crop-handle crop-s" data-crop-edge="s"></span><span class="crop-handle crop-sw" data-crop-edge="sw"></span><span class="crop-handle crop-w" data-crop-edge="w"></span></div><span class="gallery-crop-hint" id="savedCropHint">'+uiEscape(label("hint"))+'</span></div></main>'+
     '<footer class="gallery-crop-bottom"><div class="gallery-crop-zoom"><span aria-hidden="true">−</span><input id="savedCropZoom" aria-label="'+uiEscape(copy.zoom)+'" type="range" min="1" max="4" step="0.01" value="1"><span aria-hidden="true">＋</span></div>'+
     '<div class="gallery-crop-transform"><button type="button" id="savedCropRotate">'+uiEscape(label("rotate"))+'</button><button type="button" id="savedCropFlip">'+uiEscape(label("flip"))+'</button></div>'+
     '<div class="gallery-crop-tools"><button type="button" id="savedCropFull">'+uiEscape(copy.full)+'</button><button type="button" class="gallery-crop-reset" id="savedCropReset">'+uiEscape(label("reset"))+'</button></div></footer><p id="savedCropStatus" class="gallery-crop-status"></p>';
@@ -435,12 +436,13 @@ function openSavedGarmentCropper(item,url){
   var zoomControl=modal.querySelector("#savedCropZoom");
   var hint=modal.querySelector("#savedCropHint");
   var state={zoom:1,offsetX:0,offsetY:0,rotation:0,flip:1,full:false};
+  var selection=modal.querySelector("#cropSelection"),crop={left:0,top:0,right:1,bottom:1},edgeDrag=null;
   var pointers=new Map(),previousGesture=null;
   var hintTimer=setTimeout(function(){hint.classList.add("hidden");},2600);
   function clamp(value,min,max){return Math.min(max,Math.max(min,value));}
   function distance(a,b){var dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy);}
   function sizeFrame(){
-    var ratio=4/5;
+    var sideways=state.rotation%180!==0; var ratio=image.naturalWidth?(sideways?image.naturalHeight/image.naturalWidth:image.naturalWidth/image.naturalHeight):4/5;
     var maxWidth=Math.min(window.innerWidth*.9,720);
     var maxHeight=Math.max(220,window.innerHeight-225);
     var width=maxWidth,height=width/ratio;
@@ -453,7 +455,7 @@ function openSavedGarmentCropper(item,url){
     var sideways=state.rotation%180!==0;
     var sourceWidth=sideways?image.naturalHeight:image.naturalWidth;
     var sourceHeight=sideways?image.naturalWidth:image.naturalHeight;
-    return Math.max(frame.clientWidth/sourceWidth,frame.clientHeight/sourceHeight);
+    return Math.min(frame.clientWidth/sourceWidth,frame.clientHeight/sourceHeight);
   }
   function clampOffsets(){
     if(!image.naturalWidth||!image.naturalHeight)return;
@@ -477,7 +479,7 @@ function openSavedGarmentCropper(item,url){
     image.style.transform="translate(-50%,-50%) translate("+state.offsetX+"px,"+state.offsetY+"px) rotate("+state.rotation+"deg) scale("+(state.flip*scale)+","+scale+")";
     zoomControl.value=String(state.zoom);
   }
-  function resetCrop(){state.zoom=1;state.offsetX=0;state.offsetY=0;state.rotation=0;state.flip=1;state.full=false;updatePreview();}
+  function resetCrop(){crop={left:0,top:0,right:1,bottom:1};drawSelection();state.zoom=1;state.offsetX=0;state.offsetY=0;state.rotation=0;state.flip=1;state.full=false;updatePreview();}
   function close(){clearTimeout(hintTimer);window.removeEventListener("resize",updatePreview);document.documentElement.style.overflow="";modal.remove();}
   function currentGesture(){
     var values=Array.from(pointers.values());
@@ -501,15 +503,15 @@ function openSavedGarmentCropper(item,url){
     var drawable;
     if(window.createImageBitmap)drawable=await createImageBitmap(blob);
     else drawable=await new Promise(function(resolve,reject){var temp=new Image(),objectUrl=URL.createObjectURL(blob);temp.onload=function(){URL.revokeObjectURL(objectUrl);resolve(temp);};temp.onerror=function(){URL.revokeObjectURL(objectUrl);reject(new Error(copy.error));};temp.src=objectUrl;});
-    var canvas=document.createElement("canvas"),outputWidth=800,outputHeight=1000;
+    var canvas=document.createElement("canvas"),outputWidth=Math.max(1,Math.round(1200*(crop.right-crop.left))),outputHeight=Math.max(1,Math.round(1200*frame.clientHeight/frame.clientWidth*(crop.bottom-crop.top)));
     canvas.width=outputWidth;canvas.height=outputHeight;
-    var context=canvas.getContext("2d"),screenToOutput=outputWidth/frame.clientWidth;
+    var context=canvas.getContext("2d"),screenToOutput=1200/frame.clientWidth;
     var naturalWidth=drawable.width||drawable.naturalWidth,naturalHeight=drawable.height||drawable.naturalHeight;
     var sideways=state.rotation%180!==0;
     var sourceWidth=sideways?naturalHeight:naturalWidth,sourceHeight=sideways?naturalWidth:naturalHeight;
-    var scale=Math.max(frame.clientWidth/sourceWidth,frame.clientHeight/sourceHeight)*state.zoom*screenToOutput;
+    var scale=Math.min(frame.clientWidth/sourceWidth,frame.clientHeight/sourceHeight)*state.zoom*screenToOutput;
     context.fillStyle="#ffffff";context.fillRect(0,0,outputWidth,outputHeight);
-    context.translate(outputWidth/2+state.offsetX*screenToOutput,outputHeight/2+state.offsetY*screenToOutput);
+    context.translate((frame.clientWidth/2-crop.left*frame.clientWidth+state.offsetX)*screenToOutput,(frame.clientHeight/2-crop.top*frame.clientHeight+state.offsetY)*screenToOutput);
     context.rotate(state.rotation*Math.PI/180);
     context.scale(state.flip*scale,scale);
     context.drawImage(drawable,-naturalWidth/2,-naturalHeight/2,naturalWidth,naturalHeight);
@@ -518,6 +520,11 @@ function openSavedGarmentCropper(item,url){
     if(!outputBlob)throw new Error(copy.error);
     return new File([outputBlob],"prenda-recortada.jpg",{type:"image/jpeg",lastModified:Date.now()});
   }
+  function drawSelection(){selection.style.left=(crop.left*100)+"%";selection.style.top=(crop.top*100)+"%";selection.style.width=((crop.right-crop.left)*100)+"%";selection.style.height=((crop.bottom-crop.top)*100)+"%";}
+  selection.addEventListener("pointerdown",function(event){var edge=event.target.dataset.cropEdge;if(!edge)return;event.stopPropagation();event.preventDefault();edgeDrag={edge:edge,id:event.pointerId};selection.setPointerCapture(event.pointerId);hint.classList.add("hidden");});
+  selection.addEventListener("pointermove",function(event){if(!edgeDrag||edgeDrag.id!==event.pointerId)return;event.stopPropagation();event.preventDefault();var r=frame.getBoundingClientRect(),x=clamp((event.clientX-r.left)/r.width,0,1),y=clamp((event.clientY-r.top)/r.height,0,1),edge=edgeDrag.edge;if(edge.indexOf("w")>=0)crop.left=Math.min(x,crop.right-.08);if(edge.indexOf("e")>=0)crop.right=Math.max(x,crop.left+.08);if(edge.indexOf("n")>=0)crop.top=Math.min(y,crop.bottom-.08);if(edge.indexOf("s")>=0)crop.bottom=Math.max(y,crop.top+.08);drawSelection();});
+  function endEdge(event){if(edgeDrag&&edgeDrag.id===event.pointerId){event.stopPropagation();edgeDrag=null;}}
+  selection.addEventListener("pointerup",endEdge);selection.addEventListener("pointercancel",endEdge);drawSelection();
   document.documentElement.style.overflow="hidden";
   image.addEventListener("load",resetCrop);
   window.addEventListener("resize",updatePreview);
@@ -560,7 +567,7 @@ function openSavedGarmentCropper(item,url){
       var oldPath=item.storage_path;item.storage_path=newPath;
       wardrobeItems=wardrobeItems.map(function(entry){return entry.id===item.id?Object.assign({},entry,{storage_path:newPath}):entry;});
       await saveOfflineCache(wardrobeCacheKey(),wardrobeItems);
-      if(oldPath){try{await supabaseClient.storage.from(wardrobeBucket).remove([oldPath]);}catch(_){}}
+      
       status.textContent=copy.saved;close();await loadWardrobe();
     }catch(error){status.textContent=(error&&error.message)||copy.error;saveButton.disabled=false;}
   });
