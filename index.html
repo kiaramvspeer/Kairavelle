@@ -521,24 +521,18 @@ function openSavedGarmentCropper(item,url){
     return new File([outputBlob],"prenda-recortada.jpg",{type:"image/jpeg",lastModified:Date.now()});
   }
   function drawSelection(){selection.style.left=(crop.left*100)+"%";selection.style.top=(crop.top*100)+"%";selection.style.width=((crop.right-crop.left)*100)+"%";selection.style.height=((crop.bottom-crop.top)*100)+"%";}
-  frame.addEventListener("pointerdown",function(event){
-    var r=frame.getBoundingClientRect(),x=(event.clientX-r.left)/r.width,y=(event.clientY-r.top)/r.height;
-    var thresholdX=Math.min(.12,32/r.width),thresholdY=Math.min(.12,32/r.height);
-    var horizontal=Math.abs(x-crop.left)<thresholdX?"w":Math.abs(x-crop.right)<thresholdX?"e":"";
-    var vertical=Math.abs(y-crop.top)<thresholdY?"n":Math.abs(y-crop.bottom)<thresholdY?"s":"";
-    if(horizontal && (y<crop.top-thresholdY||y>crop.bottom+thresholdY))horizontal="";
-    if(vertical && (x<crop.left-thresholdX||x>crop.right+thresholdX))vertical="";
-    var edge=vertical+horizontal;if(!edge)return;
-    edgeDrag={edge:edge,id:event.pointerId};event.preventDefault();event.stopImmediatePropagation();frame.setPointerCapture(event.pointerId);hint.classList.add("hidden");
-  },true);
-  frame.addEventListener("pointermove",function(event){
-    if(!edgeDrag||edgeDrag.id!==event.pointerId)return;event.preventDefault();event.stopImmediatePropagation();
-    var r=frame.getBoundingClientRect(),x=clamp((event.clientX-r.left)/r.width,0,1),y=clamp((event.clientY-r.top)/r.height,0,1),edge=edgeDrag.edge;
-    if(edge.indexOf("w")>=0)crop.left=Math.min(x,crop.right-.08);if(edge.indexOf("e")>=0)crop.right=Math.max(x,crop.left+.08);
-    if(edge.indexOf("n")>=0)crop.top=Math.min(y,crop.bottom-.08);if(edge.indexOf("s")>=0)crop.bottom=Math.max(y,crop.top+.08);drawSelection();
-  },true);
-  function endEdge(event){if(edgeDrag&&edgeDrag.id===event.pointerId){event.stopImmediatePropagation();edgeDrag=null;}}
-  frame.addEventListener("pointerup",endEdge,true);frame.addEventListener("pointercancel",endEdge,true);drawSelection();
+  function hitCropEdge(clientX,clientY){var r=frame.getBoundingClientRect(),x=(clientX-r.left)/r.width,y=(clientY-r.top)/r.height,tx=Math.min(.12,36/r.width),ty=Math.min(.12,36/r.height);var h=Math.abs(x-crop.left)<tx?"w":Math.abs(x-crop.right)<tx?"e":"",v=Math.abs(y-crop.top)<ty?"n":Math.abs(y-crop.bottom)<ty?"s":"";if(h&&(y<crop.top-ty||y>crop.bottom+ty))h="";if(v&&(x<crop.left-tx||x>crop.right+tx))v="";return v+h}
+  function moveCropEdge(clientX,clientY){var r=frame.getBoundingClientRect(),x=clamp((clientX-r.left)/r.width,0,1),y=clamp((clientY-r.top)/r.height,0,1),edge=edgeDrag.edge;if(edge.indexOf("w")>=0)crop.left=Math.min(x,crop.right-.08);if(edge.indexOf("e")>=0)crop.right=Math.max(x,crop.left+.08);if(edge.indexOf("n")>=0)crop.top=Math.min(y,crop.bottom-.08);if(edge.indexOf("s")>=0)crop.bottom=Math.max(y,crop.top+.08);drawSelection()}
+  frame.addEventListener("pointerdown",function(e){if(hitCropEdge(e.clientX,e.clientY))e.stopImmediatePropagation()},true);
+  frame.addEventListener("mousedown",function(e){var edge=hitCropEdge(e.clientX,e.clientY);if(!edge)return;edgeDrag={edge:edge};e.preventDefault();e.stopPropagation();hint.classList.add("hidden")});
+  function mouseCropMove(e){if(edgeDrag){e.preventDefault();moveCropEdge(e.clientX,e.clientY)}}
+  function mouseCropEnd(){edgeDrag=null}
+  window.addEventListener("mousemove",mouseCropMove);window.addEventListener("mouseup",mouseCropEnd);
+  frame.addEventListener("touchstart",function(e){if(e.touches.length!==1)return;var t=e.touches[0],edge=hitCropEdge(t.clientX,t.clientY);if(!edge)return;edgeDrag={edge:edge};e.preventDefault();e.stopPropagation();hint.classList.add("hidden")},{passive:false});
+  function touchCropMove(e){if(edgeDrag&&e.touches.length){e.preventDefault();moveCropEdge(e.touches[0].clientX,e.touches[0].clientY)}}
+  function touchCropEnd(){edgeDrag=null}
+  window.addEventListener("touchmove",touchCropMove,{passive:false});window.addEventListener("touchend",touchCropEnd);window.addEventListener("touchcancel",touchCropEnd);
+  var previousClose=close;close=function(){window.removeEventListener("mousemove",mouseCropMove);window.removeEventListener("mouseup",mouseCropEnd);window.removeEventListener("touchmove",touchCropMove);window.removeEventListener("touchend",touchCropEnd);window.removeEventListener("touchcancel",touchCropEnd);previousClose()};drawSelection();
   document.documentElement.style.overflow="hidden";
   image.addEventListener("load",resetCrop);
   window.addEventListener("resize",updatePreview);
