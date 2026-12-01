@@ -417,7 +417,7 @@ function openSavedGarmentCropper(item,url){
     done:{es:"Listo",en:"Done",ja:"完了",ko:"완료",pt:"Concluir",fr:"OK",de:"Fertig",it:"Fine"},
     rotate:{es:"↻ Girar",en:"↻ Rotate",ja:"↻ 回転",ko:"↻ 회전",pt:"↻ Girar",fr:"↻ Pivoter",de:"↻ Drehen",it:"↻ Ruota"},
     flip:{es:"⇋ Voltear",en:"⇋ Flip",ja:"⇋ 反転",ko:"⇋ 뒤집기",pt:"⇋ Espelhar",fr:"⇋ Retourner",de:"⇋ Spiegeln",it:"⇋ Rifletti"},
-    hint:{es:"Arrastra una esquina o un borde",en:"Drag the photo · pinch to zoom",ja:"写真をドラッグ・ピンチで拡大",ko:"사진을 드래그하고 손가락으로 확대",pt:"Arraste a foto · pince para ampliar",fr:"Faites glisser la photo · pincez pour zoomer",de:"Foto ziehen · mit zwei Fingern zoomen",it:"Trascina la foto · pizzica per ingrandire"}
+    hint:{es:"Arrastra los bordes para recortar",en:"Drag the photo · pinch to zoom",ja:"写真をドラッグ・ピンチで拡大",ko:"사진을 드래그하고 손가락으로 확대",pt:"Arraste a foto · pince para ampliar",fr:"Faites glisser la photo · pincez pour zoomer",de:"Foto ziehen · mit zwei Fingern zoomen",it:"Trascina la foto · pizzica per ingrandire"}
   };
   function label(group){return (labels[group]&&labels[group][lang])||(labels[group]&&labels[group].es)||"";}
   var modal=document.createElement("div");
@@ -520,11 +520,11 @@ function openSavedGarmentCropper(item,url){
     if(!outputBlob)throw new Error(copy.error);
     return new File([outputBlob],"prenda-recortada.jpg",{type:"image/jpeg",lastModified:Date.now()});
   }
-  function drawSelection(){selection.style.left=(crop.left*100)+"%";selection.style.top=(crop.top*100)+"%";selection.style.width=((crop.right-crop.left)*100)+"%";selection.style.height=((crop.bottom-crop.top)*100)+"%";}
+  function drawSelection(){selection.style.setProperty("position","absolute","important");selection.style.setProperty("inset","auto","important");selection.style.setProperty("left",(crop.left*100)+"%","important");selection.style.setProperty("top",(crop.top*100)+"%","important");selection.style.setProperty("width",((crop.right-crop.left)*100)+"%","important");selection.style.setProperty("height",((crop.bottom-crop.top)*100)+"%","important");}
   function hitCropEdge(clientX,clientY){var r=frame.getBoundingClientRect(),x=(clientX-r.left)/r.width,y=(clientY-r.top)/r.height,tx=Math.min(.12,36/r.width),ty=Math.min(.12,36/r.height);var h=Math.abs(x-crop.left)<tx?"w":Math.abs(x-crop.right)<tx?"e":"",v=Math.abs(y-crop.top)<ty?"n":Math.abs(y-crop.bottom)<ty?"s":"";if(h&&(y<crop.top-ty||y>crop.bottom+ty))h="";if(v&&(x<crop.left-tx||x>crop.right+tx))v="";return v+h}
   function moveCropEdge(clientX,clientY){var r=frame.getBoundingClientRect(),x=clamp((clientX-r.left)/r.width,0,1),y=clamp((clientY-r.top)/r.height,0,1),edge=edgeDrag.edge;if(edge.indexOf("w")>=0)crop.left=Math.min(x,crop.right-.08);if(edge.indexOf("e")>=0)crop.right=Math.max(x,crop.left+.08);if(edge.indexOf("n")>=0)crop.top=Math.min(y,crop.bottom-.08);if(edge.indexOf("s")>=0)crop.bottom=Math.max(y,crop.top+.08);drawSelection()}
-  frame.addEventListener("pointerdown",function(e){var edge=hitCropEdge(e.clientX,e.clientY);hint.classList.remove("hidden");hint.textContent="Prueba: "+(edge||"centro");if(!edge)return;edgeDrag={edge:edge,pointerId:e.pointerId};e.preventDefault();e.stopImmediatePropagation()},true);
-  function pointerCropMove(e){if(edgeDrag){hint.classList.remove("hidden");hint.textContent="Prueba movimiento: "+String(edgeDrag.pointerId)+"/"+String(e.pointerId);if(edgeDrag.pointerId===e.pointerId){e.preventDefault();moveCropEdge(e.clientX,e.clientY);hint.textContent="Prueba "+selection.style.top+" "+Math.round(selection.getBoundingClientRect().top)}}}
+  frame.addEventListener("pointerdown",function(e){var edge=hitCropEdge(e.clientX,e.clientY);if(!edge)return;edgeDrag={edge:edge,pointerId:e.pointerId};e.preventDefault();e.stopImmediatePropagation()},true);
+  function pointerCropMove(e){if(edgeDrag){if(edgeDrag.pointerId===e.pointerId){e.preventDefault();moveCropEdge(e.clientX,e.clientY);hint.classList.add("hidden")}}}
   function pointerCropEnd(e){if(edgeDrag&&edgeDrag.pointerId===e.pointerId)edgeDrag=null}
   window.addEventListener("pointermove",pointerCropMove,{passive:false});window.addEventListener("pointerup",pointerCropEnd);window.addEventListener("pointercancel",pointerCropEnd);
   frame.addEventListener("mousedown",function(e){var edge=hitCropEdge(e.clientX,e.clientY);if(!edge)return;edgeDrag={edge:edge};e.preventDefault();e.stopPropagation();hint.classList.add("hidden")});
