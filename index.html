@@ -570,7 +570,7 @@ function openSavedGarmentCropper(item,url){
       if(!user)throw new Error(copy.error);
       if(state.full){status.textContent=copy.saved;close();await loadWardrobe();return;}
       var sourceBlob;
-      try{var response=await fetch(url);if(!response.ok)throw new Error(copy.error);sourceBlob=await response.blob();}catch(fetchError){var cachedUrl=await readCachedWardrobePhoto(item);if(!cachedUrl)throw new Error(copy.error);try{sourceBlob=await (await fetch(cachedUrl)).blob();}finally{URL.revokeObjectURL(cachedUrl);}}
+      try{var response=await fetch(url);if(!response.ok)throw new Error(copy.error);sourceBlob=await response.blob();}catch(fetchError){var downloaded=await supabaseClient.storage.from(wardrobeBucket).download(item.storage_path);if(!downloaded.error&&downloaded.data)sourceBlob=downloaded.data;else{var cachedUrl=await readCachedWardrobePhoto(item);if(!cachedUrl)throw new Error(copy.error);try{sourceBlob=await (await fetch(cachedUrl)).blob();}finally{URL.revokeObjectURL(cachedUrl);}}}
       var cropped=await makeDisplayedCropFile(sourceBlob);
       var newPath=user.id+"/"+crypto.randomUUID()+".jpg";
       var upload=await supabaseClient.storage.from(wardrobeBucket).upload(newPath,cropped,{contentType:"image/jpeg",upsert:false});
