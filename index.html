@@ -569,9 +569,9 @@ function openSavedGarmentCropper(item,url){
       var auth=await supabaseClient.auth.getUser(),user=auth&&auth.data&&auth.data.user;
       if(!user)throw new Error(copy.error);
       if(state.full){status.textContent=copy.saved;close();await loadWardrobe();return;}
-      var response=await fetch(url);
-      if(!response.ok)throw new Error(copy.error);
-      var cropped=await makeDisplayedCropFile(await response.blob());
+      var sourceBlob;
+      try{var response=await fetch(url);if(!response.ok)throw new Error(copy.error);sourceBlob=await response.blob();}catch(fetchError){var cachedUrl=await readCachedWardrobePhoto(item);if(!cachedUrl)throw new Error(copy.error);try{sourceBlob=await (await fetch(cachedUrl)).blob();}finally{URL.revokeObjectURL(cachedUrl);}}
+      var cropped=await makeDisplayedCropFile(sourceBlob);
       var newPath=user.id+"/"+crypto.randomUUID()+".jpg";
       var upload=await supabaseClient.storage.from(wardrobeBucket).upload(newPath,cropped,{contentType:"image/jpeg",upsert:false});
       if(upload.error)throw upload.error;
@@ -579,11 +579,12 @@ function openSavedGarmentCropper(item,url){
       if(update.error||!update.data){await supabaseClient.storage.from(wardrobeBucket).remove([newPath]);throw update.error||new Error(copy.error);}
       var oldPath=item.storage_path;item.storage_path=newPath;
       wardrobeItems=wardrobeItems.map(function(entry){return entry.id===item.id?Object.assign({},entry,{storage_path:newPath}):entry;});
-      await saveOfflineCache(wardrobeCacheKey(),wardrobeItems);
-      await cacheWardrobePhoto(item,cropped);
-      status.textContent=copy.saved;close();await loadWardrobe();
+      try{await saveOfflineCache(wardrobeCacheKey(),wardrobeItems);}catch(_){}
+      try{await cacheWardrobePhoto(item,cropped);}catch(_){}
+      status.textContent=copy.saved;close();
+      try{await loadWardrobe();}catch(_){}
       if(oldPath&&oldPath!==newPath){try{await supabaseClient.storage.from(wardrobeBucket).remove([oldPath])}catch(_){}}
-    }catch(error){status.textContent=(error&&error.message)||copy.error;saveButton.disabled=false;}
+    }catch(error){status.textContent="No se pudo guardar el recorte. Revisa tu conexión e inténtalo de nuevo.";saveButton.disabled=false;}
   });
   if(image.complete&&image.naturalWidth)resetCrop();else sizeFrame();
 }
