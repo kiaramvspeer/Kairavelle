@@ -668,7 +668,9 @@ async function loadWardrobe(){
   if(!window.kairavelleUserId||!supabaseClient)return;
   const loadId=++wardrobeLoadId,ownerId=window.kairavelleUserId,cacheKey='wardrobe-'+ownerId;
   let data=null;
+  if(!navigator.onLine){const cached=await readOfflineCache(cacheKey);if(Array.isArray(cached))data=cached;}
   try{
+    if(data)throw new Error('offline');
     let authResult=await supabaseClient.auth.getUser();
     if(authResult?.error||!authResult?.data?.user){try{await supabaseClient.auth.refreshSession()}catch(_){}authResult=await supabaseClient.auth.getUser()}
     if(authResult?.data?.user?.id!==ownerId)throw new Error('La sesión cambió');
@@ -690,6 +692,7 @@ async function loadWardrobe(){
   });
   window.kairavelleWardrobePhotoUrls=wardrobePhotoUrls;
   organizeWardrobe();filterWardrobe();renderDailyIdeas();
+  if(!navigator.onLine){renderDailyIdeas();return;}
   await Promise.all(data.map(async function(item){
     try{
       if(!item.storage_path)return;
