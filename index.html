@@ -375,7 +375,13 @@ function openGarmentEditor(item){
     var other=document.createElement("option");other.value=customEditMarker;other.textContent=customEditCopy[0];select.appendChild(other);
     var input=document.createElement("input");input.type="text";input.maxLength=50;input.placeholder=customEditCopy[1];input.hidden=true;
     input.setAttribute("aria-label",customEditCopy[1]);select.parentNode.appendChild(input);
-    select.addEventListener("change",function(){input.hidden=select.value!==customEditMarker;if(!input.hidden)input.focus();});
+    var back=document.createElement("button");back.type="button";back.hidden=true;
+    var backLabels={es:"Elegir de la lista",en:"Choose from list",ja:"一覧から選ぶ",ko:"목록에서 선택",pt:"Escolher da lista",fr:"Choisir dans la liste",de:"Aus Liste wählen",it:"Scegli dalla lista"};
+    back.textContent=backLabels[window.kivaraLang]||backLabels.es;
+    back.style.cssText="border:0;background:transparent;color:var(--rose);padding:4px 0;text-align:left;font-size:.85em";
+    select.parentNode.appendChild(back);
+    select.addEventListener("change",function(){if(select.value===customEditMarker){select.style.display="none";input.hidden=false;back.hidden=false;input.focus();}});
+    back.addEventListener("click",function(event){event.preventDefault();input.hidden=true;back.hidden=true;select.style.display="";select.selectedIndex=0;select.focus();});
   });
   var close=function(){document.documentElement.style.overflow="";modal.remove();};
   document.documentElement.style.overflow="hidden";
