@@ -695,6 +695,7 @@ async function loadWardrobe(){
   }catch(_){}
   if(!data){const cached=await readOfflineCache(cacheKey);data=Array.isArray(cached)?cached:(wardrobeItems.length?wardrobeItems:null)}
   if(loadId!==wardrobeLoadId||ownerId!==window.kairavelleUserId||!Array.isArray(data))return;
+  data=data.map(function(item){const category=String(item.category||'');if(category.startsWith('otro:'))return item;const normalized=category.trim().toLocaleLowerCase();const match=wardrobeGroups.find(([key,label])=>key.toLocaleLowerCase()===normalized||label.toLocaleLowerCase()===normalized);return match&&category!==match[0]?Object.assign({},item,{category:match[0]}):item});
   wardrobeItems=data;window.kairavelleWardrobeItems=wardrobeItems;renderGarmentPickerOptions();
   clearWardrobe();
   const initialPhotos=await Promise.all(data.map(item=>readCachedWardrobePhoto(item)));
