@@ -347,6 +347,9 @@ function openGarmentEditor(item){
   var materials=[["","No estoy segura"],["algodon","Algodón"],["denim","Denim / jean"],["lana","Lana"],["lino","Lino"],["cuero","Cuero"],["sintetico","Sintético"],["otro","Otro"]];
   var fits=[["","No estoy segura"],["regular","Regular"],["oversized","Oversized"],["ajustado","Ajustado"],["ancho","Ancho"],["recto","Recto"],["corto","Corto"]];
   var patterns=[["","No estoy segura"],["liso","Liso"],["cuadros","Cuadros"],["rayas","Rayas"],["estampado","Estampado"],["punto calado","Punto calado"],["logo","Logo"],["floral","Floral"],["otro","Otro"]];
+  var customEditLabels={es:["Otra opción…","Escribe una opción","Completa la opción personalizada."],en:["Other…","Enter an option","Enter a custom option."],ja:["その他…","内容を入力","項目を入力してください。"],ko:["기타…","직접 입력","항목을 입력하세요."],pt:["Outra opção…","Digite uma opção","Preencha a opção personalizada."],fr:["Autre…","Saisissez une option","Saisissez une option personnalisée."],de:["Andere…","Option eingeben","Bitte eine eigene Option eingeben."],it:["Altro…","Inserisci un’opzione","Inserisci un’opzione personalizzata."]};
+  var customEditCopy=customEditLabels[window.kivaraLang]||customEditLabels.es;
+  var customEditMarker="__custom_garment_option__";
   var modal=document.createElement("div");
   modal.className="audience-modal garment-edit-modal";
   modal.setAttribute("role","dialog");
@@ -364,6 +367,16 @@ function openGarmentEditor(item){
     '</div><p id="editGarmentStatus" class="status garment-edit-status" role="status" aria-live="polite"></p>'+
     '<div class="audience-actions garment-edit-actions"><button type="button" class="ghost" id="cancelGarmentEdit">Cancelar</button><button type="button" class="primary" id="saveGarmentEdit">Guardar cambios</button></div></div>';
   document.body.append(modal);
+  var customFields=["Category","Color","Material","Fit","Pattern"];
+  customFields.forEach(function(field){
+    var select=modal.querySelector("#editGarment"+field);
+    Array.from(select.options).forEach(function(option){if(option.value==="otro" && field!=="Category")option.remove();});
+    if(field==="Category")Array.from(select.options).forEach(function(option){if(option.value==="otro")option.remove();});
+    var other=document.createElement("option");other.value=customEditMarker;other.textContent=customEditCopy[0];select.appendChild(other);
+    var input=document.createElement("input");input.type="text";input.maxLength=50;input.placeholder=customEditCopy[1];input.hidden=true;
+    input.setAttribute("aria-label",customEditCopy[1]);select.parentNode.appendChild(input);
+    select.addEventListener("change",function(){input.hidden=select.value!==customEditMarker;if(!input.hidden)input.focus();});
+  });
   var close=function(){document.documentElement.style.overflow="";modal.remove();};
   document.documentElement.style.overflow="hidden";
   modal.querySelector("#cancelGarmentEdit").addEventListener("click",close);
@@ -377,6 +390,16 @@ function openGarmentEditor(item){
     var material=modal.querySelector("#editGarmentMaterial").value;
     var fit=modal.querySelector("#editGarmentFit").value;
     var pattern=modal.querySelector("#editGarmentPattern").value;
+    var values={Category:category,Color:color,Material:material,Fit:fit,Pattern:pattern};
+    for(var field of customFields){
+      if(values[field]===customEditMarker){
+        var input=modal.querySelector("#editGarment"+field).parentNode.querySelector("input");
+        var value=input.value.trim();
+        if(!value){status.textContent=customEditCopy[2];input.focus();return;}
+        values[field]=field==="Category"?"otro:"+value.toLocaleLowerCase():value;
+      }
+    }
+    category=values.Category;color=values.Color;material=values.Material;fit=values.Fit;pattern=values.Pattern;
     var file=modal.querySelector("#editGarmentPhoto").files[0];
     if(!name){status.textContent="Escribe un nombre para guardar la información.";modal.querySelector("#editGarmentName").focus();return;}
     status.textContent="Guardando…";saveButton.disabled=true;
@@ -400,6 +423,7 @@ function openGarmentEditor(item){
         if(newPath){try{await supabaseClient.storage.from(wardrobeBucket).remove([newPath]);}catch(_){}}
         throw result.error||new Error("No encontramos esa prenda en tu cuenta. Recarga el armario e inténtalo otra vez.");
       }
+      if(category.startsWith("otro:"))rememberCustomType(category,categoryLabel(category));
       var oldPath=item.storage_path;
       wardrobeItems=wardrobeItems.map(function(entry){return entry.id===item.id?Object.assign({},entry,updates):entry;});
       await saveOfflineCache(wardrobeCacheKey(),wardrobeItems);
