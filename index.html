@@ -565,17 +565,18 @@ function openSavedGarmentCropper(item,url){
     var status=modal.querySelector("#savedCropStatus"),saveButton=modal.querySelector("#saveSavedCrop");
     if(!navigator.onLine||String(item.id||"").indexOf("offline-")===0){status.textContent=copy.offline;return;}
     status.textContent=copy.saving;saveButton.disabled=true;
+    var cropStage="sesión";
     try{
       var auth=await supabaseClient.auth.getUser(),user=auth&&auth.data&&auth.data.user;
       if(!user)throw new Error(copy.error);
       if(state.full){status.textContent=copy.saved;close();await loadWardrobe();return;}
-      var sourceBlob;
+      cropStage="foto";var sourceBlob;
       try{var response=await fetch(url);if(!response.ok)throw new Error(copy.error);sourceBlob=await response.blob();}catch(fetchError){var downloaded=await supabaseClient.storage.from(wardrobeBucket).download(item.storage_path);if(!downloaded.error&&downloaded.data)sourceBlob=downloaded.data;else{var cachedUrl=await readCachedWardrobePhoto(item);if(!cachedUrl)throw new Error(copy.error);try{sourceBlob=await (await fetch(cachedUrl)).blob();}finally{URL.revokeObjectURL(cachedUrl);}}}
-      var cropped=await makeDisplayedCropFile(sourceBlob);
+      cropStage="imagen";var cropped=await makeDisplayedCropFile(sourceBlob);
       var newPath=user.id+"/"+crypto.randomUUID()+".jpg";
-      var upload=await supabaseClient.storage.from(wardrobeBucket).upload(newPath,cropped,{contentType:"image/jpeg",upsert:false});
+      cropStage="subida";var upload=await supabaseClient.storage.from(wardrobeBucket).upload(newPath,cropped,{contentType:"image/jpeg",upsert:false});
       if(upload.error)throw upload.error;
-      var update=await supabaseClient.from("wardrobe_items").update({storage_path:newPath}).eq("id",item.id).eq("user_id",user.id).select("id").maybeSingle();
+      cropStage="guardado";var update=await supabaseClient.from("wardrobe_items").update({storage_path:newPath}).eq("id",item.id).eq("user_id",user.id).select("id").maybeSingle();
       if(update.error||!update.data){await supabaseClient.storage.from(wardrobeBucket).remove([newPath]);throw update.error||new Error(copy.error);}
       var oldPath=item.storage_path;item.storage_path=newPath;
       wardrobeItems=wardrobeItems.map(function(entry){return entry.id===item.id?Object.assign({},entry,{storage_path:newPath}):entry;});
@@ -584,7 +585,7 @@ function openSavedGarmentCropper(item,url){
       status.textContent=copy.saved;close();
       try{await loadWardrobe();}catch(_){}
       if(oldPath&&oldPath!==newPath){try{await supabaseClient.storage.from(wardrobeBucket).remove([oldPath])}catch(_){}}
-    }catch(error){status.textContent="No se pudo guardar el recorte. Revisa tu conexión e inténtalo de nuevo.";saveButton.disabled=false;}
+    }catch(error){status.textContent="No se pudo guardar el recorte ("+cropStage+"): "+String(error?.message||copy.error).slice(0,160);saveButton.disabled=false;}
   });
   if(image.complete&&image.naturalWidth)resetCrop();else sizeFrame();
 }
