@@ -1081,7 +1081,43 @@ function chatNotificationKey(roomId){return 'kairavelle-chat-notifications-'+(wi
 function chatNotificationsEnabled(roomId){return Boolean(roomId)&&localStorage.getItem(chatNotificationKey(roomId))==='yes'}
 function updateChatNotificationButton(){}
 function updateChatRoomNotificationAction(action,roomId){if(!action)return;const enabled=window.Notification?.permission==='granted'&&chatNotificationsEnabled(roomId);action.textContent=enabled?'🔕 Desactivar avisos':'🔔 Activar avisos'}
-async function requestChatNotifications(roomId,action){if(!roomId){say('Abre un chat para configurar sus avisos.');return}if(chatNotificationsEnabled(roomId)){localStorage.removeItem(chatNotificationKey(roomId));updateChatRoomNotificationAction(action,roomId);say('Avisos desactivados para este chat.');return}if(!('Notification' in window)){say('Este navegador no permite avisos.');return}const permission=await Notification.requestPermission();if(permission!=='granted'){say('No activaste los avisos. Puedes permitirlos después desde tu navegador.');updateChatRoomNotificationAction(action,roomId);return}localStorage.setItem(chatNotificationKey(roomId),'yes');updateChatRoomNotificationAction(action,roomId);say('Avisos activados para este chat.')}
+const pushNoticeTranslations={"Dispositivo registrado. Los avisos con la app cerrada aún no están activos.":{"en":"Device registered. Notifications while the app is closed are not active yet.","ja":"端末を登録しました。アプリを閉じた状態での通知はまだ有効ではありません。","ko":"기기가 등록되었습니다. 앱이 닫힌 상태의 알림은 아직 활성화되지 않았습니다.","pt":"Dispositivo registrado. As notificações com o aplicativo fechado ainda não estão ativas.","fr":"Appareil enregistré. Les notifications lorsque l’application est fermée ne sont pas encore actives.","de":"Gerät registriert. Benachrichtigungen bei geschlossener App sind noch nicht aktiv.","it":"Dispositivo registrato. Le notifiche ad app chiusa non sono ancora attive."},"No pudimos desactivar los avisos. Comprueba tu conexión.":{"en":"Could not turn off notifications. Check your connection.","ja":"通知をオフにできませんでした。接続を確認してください。","ko":"알림을 끌 수 없습니다. 연결을 확인하세요.","pt":"Não foi possível desativar as notificações. Verifique sua conexão.","fr":"Impossible de désactiver les notifications. Vérifiez votre connexion.","de":"Benachrichtigungen konnten nicht deaktiviert werden. Prüfe deine Verbindung.","it":"Impossibile disattivare le notifiche. Controlla la connessione."},"Para registrar este dispositivo, abre Kairavelle desde su icono en la pantalla de inicio.":{"en":"To register this device, open Kairavelle from its Home Screen icon.","ja":"端末を登録するには、ホーム画面のアイコンからKairavelleを開いてください。","ko":"기기를 등록하려면 홈 화면 아이콘에서 Kairavelle을 여세요.","pt":"Para registrar este dispositivo, abra o Kairavelle pelo ícone na tela de início.","fr":"Pour enregistrer cet appareil, ouvrez Kairavelle depuis son icône sur l’écran d’accueil.","de":"Öffne Kairavelle über das Symbol auf dem Startbildschirm, um das Gerät zu registrieren.","it":"Per registrare il dispositivo, apri Kairavelle dalla schermata iniziale."},"No pudimos registrar el dispositivo. Comprueba tu conexión e inténtalo de nuevo.":{"en":"Could not register the device. Check your connection and try again.","ja":"端末を登録できませんでした。接続を確認してもう一度お試しください。","ko":"기기를 등록할 수 없습니다. 연결을 확인하고 다시 시도하세요.","pt":"Não foi possível registrar o dispositivo. Verifique a conexão e tente novamente.","fr":"Impossible d’enregistrer l’appareil. Vérifiez la connexion et réessayez.","de":"Das Gerät konnte nicht registriert werden. Prüfe die Verbindung und versuche es erneut.","it":"Impossibile registrare il dispositivo. Controlla la connessione e riprova."}};
+function pushNotice(text){const lang=(document.documentElement.lang||'es').slice(0,2);return pushNoticeTranslations[text]?.[lang]||text}
+const PUSH_PUBLIC_KEY="BDw6T1YK-dFYOi71nVOXFx8oENUhQ2EgSQUujpl15fpcITDq7X0VNmQJfESer7aFPLdU0Yw7JbgVRMgdp58a3bg";
+function pushBytes(key){const s=atob(key.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-key.length%4)%4));return Uint8Array.from(s,c=>c.charCodeAt(0))}
+async function pushRegistration(roomId,enable){
+ if(!supabaseClient||!window.kairavelleUserId)throw Error('session');
+ const {data:{user},error:authError}=await supabaseClient.auth.getUser();if(authError||!user||user.id!==window.kairavelleUserId)throw Error('session');
+ if(!('serviceWorker' in navigator)||!('PushManager' in window))throw Error('unsupported');
+ const registration=await navigator.serviceWorker.ready;
+ let subscription=await registration.pushManager.getSubscription();
+ if(enable&&!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushBytes(PUSH_PUBLIC_KEY)});
+ if(!subscription)return;
+ const data=subscription.toJSON();
+ if(!data.endpoint||!data.keys?.p256dh||!data.keys?.auth)throw Error('subscription');
+ if(enable){
+   const {data:device,error}=await supabaseClient.from('push_devices').upsert({user_id:user.id,endpoint:data.endpoint,p256dh:data.keys.p256dh,auth_key:data.keys.auth},{onConflict:'user_id,endpoint'}).select('id').single();
+   if(error||!device?.id)throw error||Error('device');
+   const {error:prefError}=await supabaseClient.from('push_chat_preferences').insert({device_id:device.id,room_id:roomId});
+   if(prefError&&prefError.code!=='23505')throw prefError;
+ }else{
+   const {data:device,error}=await supabaseClient.from('push_devices').select('id').eq('user_id',user.id).eq('endpoint',data.endpoint).maybeSingle();
+   if(error)throw error;
+   if(device){const {error:delError}=await supabaseClient.from('push_chat_preferences').delete().eq('device_id',device.id).eq('room_id',roomId);if(delError)throw delError}
+ }
+}
+async function requestChatNotifications(roomId,action){
+ if(!roomId){say('Abre un chat para configurar sus avisos.');return}
+ if(chatNotificationsEnabled(roomId)){
+  try{await pushRegistration(roomId,false)}catch(e){if(e?.message!=='unsupported'){say(pushNotice("No pudimos desactivar los avisos. Comprueba tu conexión."));return}}
+  localStorage.removeItem(chatNotificationKey(roomId));updateChatRoomNotificationAction(action,roomId);say('Avisos desactivados para este chat.');return;
+ }
+ if(!('Notification' in window)){say('Este navegador no permite avisos.');return}
+ const permission=await Notification.requestPermission();
+ if(permission!=='granted'){say('No activaste los avisos. Puedes permitirlos después desde tu navegador.');updateChatRoomNotificationAction(action,roomId);return}
+ try{await pushRegistration(roomId,true);localStorage.setItem(chatNotificationKey(roomId),'yes');updateChatRoomNotificationAction(action,roomId);say(pushNotice("Dispositivo registrado. Los avisos con la app cerrada aún no están activos."))}
+ catch(e){say(pushNotice(e?.message==='unsupported'?'Para registrar este dispositivo, abre Kairavelle desde su icono en la pantalla de inicio.':'No pudimos registrar el dispositivo. Comprueba tu conexión e inténtalo de nuevo.'))}
+}
 function notifyIncomingChat(payload){const message=payload?.new;if(payload?.eventType!=='INSERT'||!message||message.sender_id===window.kairavelleUserId||!chatNotificationsEnabled(message.room_id)||window.Notification?.permission!=='granted')return;if(!document.hidden&&selectedChat?.id===message.room_id&&chatLayoutEl.classList.contains('chat-open')&&document.querySelector('#chat')?.classList.contains('active'))return;const title=selectedChat?.id===message.room_id?selectedChat.title:'Nuevo mensaje en Kairavelle';const body=message.body||((message.gif_url||message.media_type==='image/gif')?'Te envió un GIF':'Te envió una foto');const show=()=>new Notification(title,{body,tag:'kairavelle-chat-'+message.room_id});if(navigator.serviceWorker?.ready)navigator.serviceWorker.ready.then(reg=>reg.showNotification(title,{body,tag:'kairavelle-chat-'+message.room_id})).catch(show);else show()}
 function chatThemeKey(roomId){return 'kairavelle-chat-theme-'+(window.kairavelleUserId||'local')+'-'+roomId}
 function chatTint(hex,opacity){const safe=String(hex||'').match(/^#([0-9a-f]{6})$/i);if(!safe)return '';const value=safe[1],r=parseInt(value.slice(0,2),16),g=parseInt(value.slice(2,4),16),b=parseInt(value.slice(4,6),16);return 'rgba('+r+','+g+','+b+','+opacity+')'}
