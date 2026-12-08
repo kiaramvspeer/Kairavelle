@@ -23,3 +23,14 @@ self.addEventListener('fetch', event => {
     return response;
   })));
 });
+
+self.addEventListener('push', event => {
+ let payload={};try{payload=event.data?event.data.json():{}}catch(_){}
+ const texts={es:'Tienes un mensaje nuevo',en:'You have a new message',ja:'新しいメッセージがあります',ko:'새 메시지가 있습니다',pt:'Você tem uma nova mensagem',fr:'Vous avez un nouveau message',de:'Du hast eine neue Nachricht',it:'Hai un nuovo messaggio'};
+ const body=texts[payload.language]||texts.es;
+ event.waitUntil(self.registration.showNotification('Kairavelle',{body,icon:'./icon.svg',tag:'kairavelle-message',data:{url:new URL('./',self.registration.scope).href}}));
+});
+self.addEventListener('notificationclick', event => {
+ event.notification.close();const target=new URL('./',self.registration.scope).href;
+ event.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(async windows=>{const existing=windows.find(client=>client.url.startsWith(self.registration.scope));return existing?existing.focus():clients.openWindow(target)}));
+});
