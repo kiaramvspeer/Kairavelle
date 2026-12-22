@@ -199,7 +199,7 @@ const climateMonthNames=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio
 function currentCalendar(){const now=new Date(),monthIndex=now.getMonth(),season=seasonForDailyIdeas(monthIndex);return{month:climateMonthNames[monthIndex],season,monthIndex}}
 function readClimatePreference(){try{return JSON.parse(localStorage.getItem('kairavelle-outfit-climate')||'{}')}catch(_){return{}}}
 function writeClimatePreference(data){try{localStorage.setItem('kairavelle-outfit-climate',JSON.stringify(data))}catch(_){}window.dispatchEvent(new CustomEvent('kairavelleClimateChange',{detail:data}))}
-function dailyWardrobeFamily(category){const key=String(category||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');if(/pantal|jean|falda|short|panti|legging/.test(key))return'bottom';if(/vestido|enterizo|traje/.test(key))return'one';if(/zapat|botin|bota|zapato|tenis|sandalia/.test(key))return'shoes';if(/bolso|accesorio|bufanda|chalina|guante|media/.test(key))return'extra';if(/chompa|sudadera|chaleco|chaqueta|abrigo|casaca/.test(key))return'layer';if(/polo|camiseta|camisa|blusa|top|manga larga/.test(key))return'top';return'extra'}
+function dailyWardrobeFamily(category){const key=String(category||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');if(/pantal|jean|falda|short|panti|legging/.test(key))return'bottom';if(/vestido|enterizo|traje/.test(key))return'one';if(/zapat|botin|bota|zapato|tenis|sandalia/.test(key))return'shoes';if(/bolso|accesorio|bufanda|chalina|guante|media/.test(key))return'extra';if(/chompa|sueter|jersey|sudadera|chaleco|chaqueta|chamarra|abrigo|casaca/.test(key))return'layer';if(/polo|camiseta|camisa|blusa|top|manga larga/.test(key))return'top';return'extra'}
 function dailyWardrobeLabel(item){const name=String(item?.name||'').trim();return name&&name.toLowerCase()!=='image'?name:categoryLabel(String(item?.category||'otro'))}
 function buildDailyWardrobeOutfits(day,weather='templado'){
 const items=(window.kairavelleWardrobeItems||[]).filter(x=>(window.kairavelleWardrobePhotoUrls||new Map()).has(String(x.id)));
@@ -215,7 +215,7 @@ if(top&&bottom)pieces=[top,bottom];else if(one&&!plan.home)pieces=[one];else { c
 if(weather==='frio'){
 const warm=eligible.filter(x=>family(x)==='layer').filter(x=>{
 const info=[text(x),x.material,x.pattern].join(' ').toLowerCase();
-return !/calado|chaleco|lino|liger/.test(info)&&(/chompa|sudadera|abrigo|casaca|chaqueta|lana|polar|acolchado|pluma/.test(info));
+return !/calado|chaleco|lino|liger/.test(info)&&(/chompa|sueter|jersey|sudadera|abrigo|casaca|chaqueta|chamarra|lana|polar|acolchado|pluma/.test(info));
 }).filter(x=>{const base=top?.fit||'',outer=x.fit||'';return base&&outer&&(!/oversized|ancho/.test(base)||/oversized|ancho/.test(outer))});
 const warmLayer=choose(warm,n);if(warmLayer)pieces.splice(1,0,warmLayer);else pieces.title='Falta una capa abrigada'
 }
@@ -336,7 +336,7 @@ function inferGarmentCategory(text){
   var rules=[
     ["jeans",/\b(jean|jeans|mezclilla|denim)\b/],["pantalones",/\b(pantalon|pantalones|pants|trouser)\b/],["shorts",/\b(short|shorts|bermuda)\b/],
     ["faldas",/\b(falda|faldas|skirt)\b/],["vestidos",/\b(vestido|vestidos|dress)\b/],["chompas",/\b(chompa|sueter|sweater|jersey)\b/],
-    ["sudaderas",/\b(sudadera|hoodie)\b/],["chaquetas",/\b(chaqueta|casaca|abrigo|jacket|coat)\b/],["chalecos",/\b(chaleco|vest)\b/],
+    ["sudaderas",/\b(sudadera|hoodie)\b/],["chaquetas",/\b(chaqueta|chamarra|casaca|abrigo|jacket|coat)\b/],["chalecos",/\b(chaleco|vest)\b/],
     ["camisas",/\b(camisa|shirt)\b/],["blusas",/\b(blusa|blouse)\b/],["polos",/\b(polo|camiseta|tshirt|t-shirt)\b/],
     ["zapatos",/\b(zapato|zapatilla|botin|bota|sandalia|shoe|sneaker|boot)\b/],["bolsos",/\b(bolso|cartera|mochila|bag)\b/],
     ["accesorios",/\b(bufanda|chalina|guante|gorra|sombrero|cinturon|accesorio|scarf|glove|hat|belt)\b/]
@@ -971,8 +971,8 @@ async function loadOutfitPreviewImages(garments){const results=await Promise.all
 function outfitTasteKey(){return 'kairavelle-outfit-taste-'+(window.kairavelleUserId||'local')}function readOutfitTaste(){const empty={garments:{},categories:{},colors:{},styles:{},occasions:{}};try{const saved=JSON.parse(localStorage.getItem(outfitTasteKey())||'{}');if(!saved||typeof saved!=='object')return empty;return{garments:saved.garments&&typeof saved.garments==='object'?saved.garments:{},categories:saved.categories&&typeof saved.categories==='object'?saved.categories:{},colors:saved.colors&&typeof saved.colors==='object'?saved.colors:{},styles:saved.styles&&typeof saved.styles==='object'?saved.styles:{},occasions:saved.occasions&&typeof saved.occasions==='object'?saved.occasions:{}}}catch(_){return empty}}function saveOutfitTaste(taste){try{localStorage.setItem(outfitTasteKey(),JSON.stringify(taste))}catch(_){}}function tasteWords(value){return String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/[|,]/).map(word=>word.trim()).filter(Boolean)}function recordOutfitTaste(outfit,amount=1){if(!outfit?.garments?.length)return;const taste=readOutfitTaste(),add=(group,key)=>{if(!key)return;taste[group][key]=Math.min(6,(taste[group][key]||0)+amount)};outfit.garments.forEach(item=>{add('garments',String(item.id||''));add('categories',String(item.category||'').toLowerCase());tasteWords(item.color).forEach(color=>add('colors',color))});add('styles',String(outfit.style||'').toLowerCase());add('occasions',String(outfit.occasion||'').toLowerCase());saveOutfitTaste(taste)}function outfitTasteScore(item,style='',occasion=''){const taste=readOutfitTaste(),id=String(item?.id||''),category=String(item?.category||'').toLowerCase(),styleKey=String(style||'').toLowerCase(),occasionKey=String(occasion||'').toLowerCase();let score=(taste.garments[id]||0)*2.5+(taste.categories[category]||0)*0.8+(taste.styles[styleKey]||0)*0.55+(taste.occasions[occasionKey]||0)*0.35;tasteWords(item?.color).forEach(color=>{score+=(taste.colors[color]||0)*0.45});return Math.min(score,13)}
 
 const outfitStyleRules=[
-  {match:/urbano|street/,prefer:/oversize|sudadera|hoodie|cargo|jean|denim|chaqueta|casaca|zapatilla|tenis|gorra|polo|camiseta/,avoid:/traje|taco|encaje|perla/,layer:/chaqueta|casaca|sudadera/},
-  {match:/elegante/,prefer:/blusa|camisa|pantalon|falda|vestido|traje|blazer|chaqueta|abrigo|botin|bota|zapato|taco|saten|seda/,avoid:/sudadera|short|deport|logo grande|chancla/,layer:/blazer|chaqueta|abrigo/},
+  {match:/urbano|street/,prefer:/oversize|sudadera|hoodie|cargo|jean|denim|chaqueta|chamarra|casaca|zapatilla|tenis|gorra|polo|camiseta/,avoid:/traje|taco|encaje|perla/,layer:/chaqueta|chamarra|casaca|sudadera/},
+  {match:/elegante/,prefer:/blusa|camisa|pantalon|falda|vestido|traje|blazer|chaqueta|chamarra|abrigo|botin|bota|zapato|taco|saten|seda/,avoid:/sudadera|short|deport|logo grande|chancla/,layer:/blazer|chaqueta|chamarra|abrigo/},
   {match:/clasico/,prefer:/camisa|blusa|pantalon|falda|vestido|traje|cardigan|chaqueta|mocasin|botin|cuero|algodon|lana/,avoid:/neon|muy oversize|deport/,layer:/cardigan|chaqueta|chaleco/},
   {match:/minimal/,prefer:/liso|simple|polo|camiseta|camisa|pantalon|falda|vestido|chaqueta|blanco|negro|gris|beige|marron/,avoid:/lentejuela|muchos estampados|neon|logo grande/,layer:/chaqueta|cardigan/},
   {match:/deport/,prefer:/deport|sudadera|buzo|legging|short|polo|camiseta|zapatilla|tenis|gorra|licra|algodon/,avoid:/taco|traje|vestido formal|saten|encaje/,layer:/sudadera|chaqueta deportiva/},
@@ -981,9 +981,9 @@ const outfitStyleRules=[
   {match:/kawaii/,prefer:/pastel|rosa|lila|celeste|lazo|corazon|falda|vestido|cardigan|chaleco|media|panti|zapatilla/,avoid:/traje oscuro|militar/,layer:/cardigan|chaleco/},
   {match:/vintage/,prefer:/retro|cuadro|flor|pana|denim|falda|vestido|camisa|blusa|cardigan|chaleco|botin|mocasin/,avoid:/neon deportivo|logo moderno/,layer:/cardigan|chaleco|chaqueta/},
   {match:/preppy/,prefer:/camisa|blusa|polo|falda|pantalon|chaleco|cardigan|blazer|cuadro|mocasin|botin|media/,avoid:/grunge|ropa rota|sudadera grande/,layer:/chaleco|cardigan|blazer|chaqueta/},
-  {match:/grunge|alternativo/,prefer:/negro|gris|cuadro|denim|cuero|oversize|camiseta|polo|camisa|chaqueta|casaca|bota|botin/,avoid:/traje formal|pastel elegante/,layer:/camisa|chaqueta|casaca/},
+  {match:/grunge|alternativo/,prefer:/negro|gris|cuadro|denim|cuero|oversize|camiseta|polo|camisa|chaqueta|chamarra|casaca|bota|botin/,avoid:/traje formal|pastel elegante/,layer:/camisa|chaqueta|chamarra|casaca/},
   {match:/y2k/,prefer:/crop|top|mini|cargo|denim|brillo|metalico|polo|camiseta|falda|pantalon|chaqueta|zapatilla/,avoid:/traje clasico|abrigo largo/,layer:/chaqueta corta|cardigan/},
-  {match:/casual/,prefer:/polo|camiseta|camisa|blusa|jean|pantalon|falda|vestido|cardigan|chaqueta|zapatilla|botin|algodon|denim/,avoid:/traje gala|lentejuela/,layer:/cardigan|chaqueta|casaca/}
+  {match:/casual/,prefer:/polo|camiseta|camisa|blusa|jean|pantalon|falda|vestido|cardigan|chaqueta|zapatilla|botin|algodon|denim/,avoid:/traje gala|lentejuela/,layer:/cardigan|chaqueta|chamarra|casaca/}
 ];
 const outfitOccasionRules=[
   {match:/dia casual|casual|casa|salida/,prefer:/polo|camiseta|camisa|blusa|jean|pantalon|falda|vestido|zapatilla|botin|cardigan|chaqueta/,avoid:/traje gala|lentejuela/},
@@ -1008,8 +1008,8 @@ function outfitPreferredLayer(style='',occasion=''){
   const clean=value=>String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
   const styleText=clean(style),occasionText=clean(occasion);
   const rule=outfitStyleRules.find(entry=>entry.match.test(styleText));
-  if(/evento formal|trabajo|oficina|entrevista|boda|graduacion/.test(occasionText))return /blazer|chaqueta|abrigo|cardigan/;
-  return rule?.layer||/chaqueta|casaca|cardigan|abrigo/;
+  if(/evento formal|trabajo|oficina|entrevista|boda|graduacion/.test(occasionText))return /blazer|chaqueta|chamarra|abrigo|cardigan/;
+  return rule?.layer||/chaqueta|chamarra|casaca|cardigan|abrigo/;
 }
 
 function chooseOutfit(candidates,index,palette=[],preferredId='',style='',occasion='',place='',weather='templado',month='',season=''){
@@ -1023,7 +1023,7 @@ function chooseOutfit(candidates,index,palette=[],preferredId='',style='',occasi
   const colorsOf=item=>clean(item.color).split(/[|,]/).map(color=>colorAliases[color]||color).filter(Boolean);
   const neutral=new Set(['negro','blanco','gris','beige','azul','denim','marron']);
   const context=clean(style+' '+occasion+' '+place+' '+month+' '+season);
-  const weatherScore=item=>{const words=details(item);if(weather==='frio'){if(/abrigo|chaqueta|casaca|cardigan|chompa|sueter|sudadera|bufanda|chalina|guante|miton|panti|media|manga larga|botin|bota|pantalon|jean/.test(words))return 8;if(/short|sandalia|top/.test(words))return -6}if(weather==='calor'){if(/short|falda|vestido|top|polo|camiseta|camisa|sandalia/.test(words))return 7;if(/abrigo|chaqueta|casaca|cardigan|chompa|sueter|sudadera|bufanda|chalina|guante|miton|panti|media|bota/.test(words))return -8}if(/chaqueta|casaca|cardigan|pantalon|jean|camisa|blusa|zapatilla/.test(words))return 2;return 0};
+  const weatherScore=item=>{const words=details(item);if(weather==='frio'){if(/abrigo|chaqueta|chamarra|casaca|cardigan|chompa|sueter|jersey|sudadera|bufanda|chalina|guante|miton|panti|media|manga larga|botin|bota|pantalon|jean/.test(words))return 8;if(/short|sandalia|top/.test(words))return -6}if(weather==='calor'){if(/short|falda|vestido|top|polo|camiseta|camisa|sandalia/.test(words))return 7;if(/abrigo|chaqueta|chamarra|casaca|cardigan|chompa|sueter|jersey|sudadera|bufanda|chalina|guante|miton|panti|media|bota/.test(words))return -8}if(/chaqueta|chamarra|casaca|cardigan|pantalon|jean|camisa|blusa|zapatilla/.test(words))return 2;return 0};
   const contextScore=item=>outfitContextRuleScore(item,style,occasion,place);
   const colorsWork=(firstItem,secondItem)=>{
     const firstColors=colorsOf(firstItem),secondColors=colorsOf(secondItem);
@@ -1058,8 +1058,8 @@ function chooseOutfit(candidates,index,palette=[],preferredId='',style='',occasi
   const upper=candidates.filter(item=>!bottom.includes(item)&&!shoes.includes(item));
   const base=upper.filter(item=>/polo|camiseta|camisa|blusa|top/.test(details(item)));
   const knitVest=upper.filter(item=>/chaleco/.test(details(item))&&/(calado|punto|tejido)/.test(details(item)));
-  const outerLayer=upper.filter(item=>/chaqueta|casaca|cazadora|abrigo|cardigan/.test(details(item)));
-  const softLayer=upper.filter(item=>/chompa|sueter|sudadera/.test(details(item)));
+  const outerLayer=upper.filter(item=>/chaqueta|chamarra|casaca|cazadora|abrigo|cardigan/.test(details(item)));
+  const softLayer=upper.filter(item=>/chompa|sueter|jersey|sudadera/.test(details(item)));
   const accessory=upper.filter(item=>/bufanda|chalina|panuelo|corbata/.test(details(item)));
   const winterAccessories=upper.filter(item=>/bufanda|chalina|guante|miton/.test(details(item)));
   const hosiery=upper.filter(item=>/panti|media/.test(details(item)));
