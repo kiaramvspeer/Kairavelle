@@ -1039,7 +1039,8 @@ function chooseOutfit(candidates,index,palette=[],preferredId='',style='',occasi
       return /polo|camiseta|sudadera|buzo|jogger|legging|pijama|short|chompa|sueter|jersey|cardigan/.test(clean(item.category))&&!/formal|taco|vestir/.test(words);
     }
     if(/pijama|pantufla/.test(words))return false;
-    if(exercise&&/botin|bota|taco|tacon|mocasin|balerina|vestido|falda|blazer|traje|jean|denim/.test(words))return false;
+    if((exercise||sport)&&/botin|bota|taco|tacon|mocasin|balerina|vestido|falda|blazer|traje|jean|denim|formal|vestir|chompa|sueter|jersey|cardigan/.test(words))return false;
+    if(/playa|piscina/.test(activity)&&/bota|botin|taco|tacon|formal|vestir|traje|jean|denim|abrigo/.test(words))return false;
     if(formal&&/polo|camiseta|jean|denim|zapatilla|tenis/.test(words))return false;
     if((formal||work)&&/short|buzo|jogger|pijama|pantufla|deport|chancla|sudadera/.test(words))return false;
     const styleRules=outfitStyleRules.filter(rule=>rule.match.test(clean(style)));
@@ -1110,7 +1111,7 @@ function chooseOutfit(candidates,index,palette=[],preferredId='',style='',occasi
     const preferredLayerPattern=outfitPreferredLayer(style,occasion);
     const structuredKnit=/preppy|clasico|kawaii|vintage|bohem/.test(clean(style))?knitVest.filter(item=>safeLayer(item,top)):[];
     const softChoices=softLayer;
-    const layers=[...outerLayer,...structuredKnit,...softChoices].filter(item=>safeLayer(item,top)&&!picked.includes(item)).sort((a,b)=>Number(preferredLayerPattern.test(details(b)))-Number(preferredLayerPattern.test(details(a))));
+    const layers=[...outerLayer,...structuredKnit,...softChoices].filter(item=>safeLayer(item,top)&&!picked.includes(item)&&(!formal||weather==='frio'||/blazer|abrigo|chaqueta|cardigan/.test(details(item)))).sort((a,b)=>Number(preferredLayerPattern.test(details(b)))-Number(preferredLayerPattern.test(details(a))));
     const styleLikesLayers=/preppy|grunge|alternativo|urbano|street|bohem|vintage|clasico|elegante/.test(clean(style));
     const useLayer=preferredIsLayer||(weather==='frio'?layers.length>0:(weather==='calor'?false:(styleLikesLayers?layers.length>0:((index+layers.length)%3===0))));
     const layer=useLayer&&weather!=='calor'?pick(layers,picked,index+7):null;
