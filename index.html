@@ -212,7 +212,7 @@ if(top&&bottom)pieces=[top,bottom];else if(one&&!plan.home)pieces=[one];else { c
 if(weather==='frio'){
 const warm=eligible.filter(x=>family(x)==='layer').filter(x=>{
 const info=[text(x),x.material,x.pattern].join(' ').toLowerCase();
-return !/calado|chaleco|lino|liger/.test(info)&&(/lana|polar|acolchado|pluma/.test(info)||/abrigo/.test(text(x)));
+return !/calado|chaleco|lino|liger/.test(info)&&(/chompa|sudadera|abrigo|casaca|chaqueta|lana|polar|acolchado|pluma/.test(info));
 }).filter(x=>{const base=top?.fit||'',outer=x.fit||'';return base&&outer&&(!/oversized|ancho/.test(base)||/oversized|ancho/.test(outer))});
 const warmLayer=choose(warm,n);if(warmLayer)pieces.splice(1,0,warmLayer);else pieces.title='Falta una capa abrigada'
 }
