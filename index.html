@@ -208,13 +208,13 @@ for(const [n,plan] of plans.entries()){
 const eligible=items.filter(x=>{const t=text(x);if(plan.home){if(family(x)==='shoes')return /pantufla/.test(t);if(family(x)==='bottom')return weather==='calor'?/short|pijama/.test(t):/buzo|jogger|pijama|legging/.test(t);if(family(x)==='top')return /polo|camiseta/.test(t);return family(x)==='layer'&&!/formal|blazer/.test(t)}return !/pijama|pantufla/.test(t)&&!(weather==='frio'&&/short|sandalia/.test(t))&&!(weather==='calor'&&/abrigo|chompa|lana|polar/.test(t))});
 const get=f=>choose(eligible.filter(x=>family(x)===f),n);
 const top=get('top'),bottom=get('bottom'),layer=get('layer'),one=get('one'),shoes=get('shoes');let pieces=[];
-if(top&&bottom)pieces=[top,bottom];else if(one&&!plan.home)pieces=[one];else continue;
+if(top&&bottom)pieces=[top,bottom];else if(one&&!plan.home)pieces=[one];else { const fallback=eligible[0]; if(fallback) pieces=[fallback]; else continue; }
 if(weather==='frio'){
 const warm=eligible.filter(x=>family(x)==='layer').filter(x=>{
 const info=[text(x),x.material,x.pattern].join(' ').toLowerCase();
 return !/calado|chaleco|lino|liger/.test(info)&&(/lana|polar|acolchado|pluma/.test(info)||/abrigo/.test(text(x)));
 }).filter(x=>{const base=top?.fit||'',outer=x.fit||'';return base&&outer&&(!/oversized|ancho/.test(base)||/oversized|ancho/.test(outer))});
-const warmLayer=choose(warm,n);if(!warmLayer)continue;pieces.splice(1,0,warmLayer)
+const warmLayer=choose(warm,n);if(warmLayer)pieces.splice(1,0,warmLayer);else pieces.title='Falta una capa abrigada'
 }
 if(shoes)pieces.push(shoes);
 pieces.label=plan.label;pieces.title=plan.title;out.push(pieces);
