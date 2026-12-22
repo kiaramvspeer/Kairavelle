@@ -39,6 +39,19 @@
 #dailyLooks .daily-wardrobe-collage img:nth-of-type(3):last-of-type{grid-column:2/span 2}
 #dailyLooks .daily-wardrobe-collage .tag{top:6px;left:8px;padding:2px 6px;font-size:11px;background:transparent}
 #dailyLooks .look-info{padding:10px 7px 8px}
+
+/* Daily outfit photo boards */
+#dailyLooks{gap:18px;align-items:stretch}
+#dailyLooks .look-card{padding:6px;background:#fbf8f3;border:1px solid #e9e2d7;border-radius:16px;overflow:hidden}
+#dailyLooks .look-image.daily-wardrobe-collage{height:clamp(260px,30vw,360px);padding:38px 7px 7px;gap:7px;background:#eee8de;border-radius:11px;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+#dailyLooks .daily-wardrobe-collage img{position:static;display:block;width:100%;height:100%;min-width:0;min-height:0;grid-column:span 2;object-fit:cover;object-position:center;border:2px solid #fffdfa;border-radius:8px;background:#eee8de}
+#dailyLooks .daily-wardrobe-collage img:nth-of-type(3):last-of-type{grid-column:2/span 2}
+#dailyLooks .daily-wardrobe-collage img:only-of-type{grid-column:1/-1;grid-row:1/-1}
+#dailyLooks .daily-wardrobe-collage .tag{top:9px;left:10px;padding:4px 9px;background:#fbf8f3e8;border-radius:20px;font-size:11px}
+#dailyLooks .look-info{padding:13px 10px 12px}
+#dailyLooks .look-info h3{margin:0;line-height:1.3}
+@media(max-width:600px){#dailyLooks{gap:12px}#dailyLooks .look-image.daily-wardrobe-collage{height:260px}}
+
 </style><style>html.chat-launch #inicio{display:none!important}</style><script>if(new URLSearchParams(location.search).get('chat'))document.documentElement.classList.add('chat-launch')</script></head>
 <body><div class="shell">
 <aside class="sidebar"><div><div class="brand">kaira<span>v</span>elle</div><div class="brand-sub">tu estilo, a tu manera</div></div><div class="account-summary"><div class="profile-label">Mi perfil</div><strong id="profileName">Tu perfil</strong><span id="profileStyle">Género</span><button type="button" id="editProfile">Editar perfil</button><div class="switch creator-switch" id="creatorSwitch" hidden><button type="button" data-gender="mujer">Mujeres</button><button type="button" data-gender="hombre">Hombres</button></div><button type="button" id="logout">Cerrar sesión</button></div><nav class="nav"><button class="active" data-view="inicio"><span class="ico">⌂</span>Inicio</button><button data-view="armario"><span class="ico">▦</span>Mi armario</button><button data-view="crear"><span class="ico">✦</span>Crear outfit</button><button data-view="favoritos"><span class="ico">♡</span>Favoritos</button><button data-view="chat"><span class="ico">✉</span>Chats</button></nav><div class="sidebar-bottom"><strong>Tu estilo se queda contigo</strong>Los outfits usan tus prendas y respetan tu apariencia en la foto.</div></aside>
