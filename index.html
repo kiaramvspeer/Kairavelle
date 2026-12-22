@@ -1015,6 +1015,13 @@ function outfitPreferredLayer(style='',occasion=''){
 function chooseOutfit(candidates,index,palette=[],preferredId='',style='',occasion='',place='',weather='templado',month='',season=''){
   const clean=value=>String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
   const details=item=>clean([item.category,item.name,item.material,item.fit,item.pattern].filter(Boolean).join(' '));
+  const selectedSportStyle=/deportiv|sport|athletic/.test(clean(style));
+  candidates=candidates.filter(item=>{
+    const label=clean([item.category,item.name].join(' '));
+    const sportsShort=/short/.test(label)&&/deport|sport|athletic/.test(label);
+    return !sportsShort||selectedSportStyle;
+  });
+
   const footwear=item=>/zapato|zapatilla|tenis|sneaker|sandalia|bota|botin|pantufla|mocasin|tacon|taco|balerina|ballerina|bailarina/.test(clean(item.category));
   const sport=/deport|gimnasio|entren|ejercicio|running/.test(clean(style+' '+occasion));
   candidates=candidates.filter(item=>!sport||(!footwear(item)||(/zapatilla|tenis|sneaker|deport/.test(clean(item.category))&&!/botin|bota|taco|tacon|plataforma/.test(details(item)))));
