@@ -1040,6 +1040,7 @@ function chooseOutfit(candidates,index,palette=[],preferredId='',style='',occasi
     }
     if(/pijama|pantufla/.test(words))return false;
     if(exercise&&/botin|bota|taco|tacon|mocasin|balerina|vestido|falda|blazer|traje|jean|denim/.test(words))return false;
+    if(formal&&/polo|camiseta|jean|denim|zapatilla|tenis/.test(words))return false;
     if((formal||work)&&/short|buzo|jogger|pijama|pantufla|deport|chancla|sudadera/.test(words))return false;
     const styleRules=outfitStyleRules.filter(rule=>rule.match.test(clean(style)));
     return !styleRules.some(rule=>rule.avoid.test(words));
