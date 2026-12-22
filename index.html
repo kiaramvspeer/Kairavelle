@@ -1026,6 +1026,24 @@ function chooseOutfit(candidates,index,palette=[],preferredId='',style='',occasi
   const sport=/deport|gimnasio|entren|ejercicio|running/.test(clean(style+' '+occasion));
   candidates=candidates.filter(item=>!sport||(!footwear(item)||(/zapatilla|tenis|sneaker|deport/.test(clean(item.category))&&!/botin|bota|taco|tacon|plataforma/.test(details(item)))));
 
+
+  const activity=clean(occasion+' '+place);
+  const home=/\bcasa\b|descans|pijama/.test(activity);
+  const exercise=/ejercicio|gimnasio|deporte|entren|running/.test(activity);
+  const formal=/evento formal|boda|graduacion|ceremon|gala|funeral/.test(activity);
+  const work=/trabajo|oficina|entrevista|reunion/.test(activity);
+  candidates=candidates.filter(item=>{
+    const words=details(item);
+    if(home){
+      if(footwear(item))return /pantufla/.test(words);
+      return /polo|camiseta|sudadera|buzo|jogger|legging|pijama|short|chompa|sueter|jersey|cardigan/.test(clean(item.category))&&!/formal|taco|vestir/.test(words);
+    }
+    if(/pijama|pantufla/.test(words))return false;
+    if(exercise&&/botin|bota|taco|tacon|mocasin|balerina|vestido|falda|blazer|traje|jean|denim/.test(words))return false;
+    if((formal||work)&&/short|buzo|jogger|pijama|pantufla|deport|chancla|sudadera/.test(words))return false;
+    const styleRules=outfitStyleRules.filter(rule=>rule.match.test(clean(style)));
+    return !styleRules.some(rule=>rule.avoid.test(words));
+  });
   const colorAliases={lila:'morado',violeta:'morado',purpura:'morado',lavanda:'morado',fucsia:'rosa',magenta:'rosa',coral:'rojo',salmon:'rosa',vino:'rojo',bordo:'rojo',borgona:'rojo',granate:'rojo',celeste:'azul',turquesa:'azul',aguamarina:'azul',oliva:'verde',esmeralda:'verde',lima:'verde',dorado:'amarillo',mostaza:'amarillo',crema:'beige',camel:'beige',nude:'beige',cafe:'marron',chocolate:'marron',terracota:'naranja',plateado:'gris',plata:'gris'};
   const colorsOf=item=>clean(item.color).split(/[|,]/).map(color=>colorAliases[color]||color).filter(Boolean);
   const neutral=new Set(['negro','blanco','gris','beige','azul','denim','marron']);
@@ -1077,7 +1095,7 @@ function chooseOutfit(candidates,index,palette=[],preferredId='',style='',occasi
   let top=preferredIsUpper?preferred:pick(base,picked,index+3);
   if(top)picked.unshift(top);
   if(!top){
-    top=pick([...knitVest,...softLayer,...outerLayer, ...upper],picked,index+5);
+    top=pick([...knitVest,...softLayer,...outerLayer],picked,index+5);
     if(top)picked.unshift(top);
   }else{
     const topWords=details(top);
@@ -1098,7 +1116,7 @@ function chooseOutfit(candidates,index,palette=[],preferredId='',style='',occasi
     const secondWarm=pick(warmAccessories,picked,index+19);if(secondWarm&&!picked.includes(secondWarm)&&/guante|miton/.test(details(secondWarm)))picked.push(secondWarm);
   }else if(weather!=='calor'){const scarf=pick(accessory,picked,index+11);if(scarf)picked.push(scarf)}
   const shoe=preferredIsShoe?preferred:pick(shoes,picked,index+23);if(shoe&&!picked.includes(shoe))picked.push(shoe);
-  if(!bottom.length&&picked.length<2){const extra=pick(upper,picked,index+17);if(extra)picked.push(extra)}
+  
   let shoeUsed=false;const uniqueIds=new Set();return picked.filter(item=>{if(uniqueIds.has(String(item.id)))return false;uniqueIds.add(String(item.id));if(footwear(item)){if(shoeUsed)return false;shoeUsed=true}return true}).map(item=>({id:item.id,name:item.name,category:item.category,color:item.color||'',storage_path:item.storage_path}));
 }
 function outfitSignature(garments){return garments.map(item=>item.id).sort().join('|')}
