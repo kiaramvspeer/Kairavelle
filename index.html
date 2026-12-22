@@ -407,7 +407,7 @@ function openGarmentEditor(item){
   modal.setAttribute("aria-labelledby","garmentEditTitle");
   modal.innerHTML='<div class="garment-edit-card"><div class="garment-edit-heading"><p class="eyebrow">Mi armario</p><h2 id="garmentEditTitle">Editar información</h2><p>Estos detalles se guardan con esta prenda y ayudan a Kairavelle a crear mejores combinaciones.</p></div>'+
     '<div class="garment-edit-grid">'+
-    '<label class="garment-edit-field garment-edit-field-wide"><span>Nombre</span><input id="editGarmentName" value="'+uiEscape(item.name||"")+'" required></label>'+
+    ''+
     '<label class="garment-edit-field"><span>Tipo de prenda</span><select id="editGarmentCategory">'+garmentEditOptions(categories,item.category)+'</select></label>'+
     '<label class="garment-edit-field"><span>Color principal</span><select id="editGarmentColor">'+garmentEditOptions(colors,String(item.color||"").split(/[|,]/)[0])+'</select></label>'+
     '<label class="garment-edit-field"><span>Material</span><select id="editGarmentMaterial">'+garmentEditOptions(materials,item.material)+'</select></label>'+
@@ -417,7 +417,7 @@ function openGarmentEditor(item){
     '</div><p id="editGarmentStatus" class="status garment-edit-status" role="status" aria-live="polite"></p>'+
     '<div class="audience-actions garment-edit-actions"><button type="button" class="ghost" id="cancelGarmentEdit">Cancelar</button><button type="button" class="primary" id="saveGarmentEdit">Guardar cambios</button></div></div>';
   document.body.append(modal);
-  var customFields=["Category","Color","Material","Fit","Pattern"];
+  var customFields=["Category","Color","Pattern"];
   customFields.forEach(function(field){
     var select=modal.querySelector("#editGarment"+field);
     Array.from(select.options).forEach(function(option){if(option.value==="otro" && field!=="Category")option.remove();});
@@ -440,7 +440,7 @@ function openGarmentEditor(item){
   modal.querySelector("#saveGarmentEdit").addEventListener("click",async function(){
     var status=modal.querySelector("#editGarmentStatus");
     var saveButton=modal.querySelector("#saveGarmentEdit");
-    var name=modal.querySelector("#editGarmentName").value.trim();
+    var name=String(item.name||"Prenda");
     var category=modal.querySelector("#editGarmentCategory").value;
     var color=modal.querySelector("#editGarmentColor").value;
     var material=modal.querySelector("#editGarmentMaterial").value;
@@ -457,7 +457,7 @@ function openGarmentEditor(item){
     }
     category=values.Category;color=values.Color;material=values.Material;fit=values.Fit;pattern=values.Pattern;
     var file=modal.querySelector("#editGarmentPhoto").files[0];
-    if(!name){status.textContent="Escribe un nombre para guardar la información.";modal.querySelector("#editGarmentName").focus();return;}
+
     status.textContent="Guardando…";saveButton.disabled=true;
     try{
       var auth=await supabaseClient.auth.getUser(),user=auth&&auth.data&&auth.data.user;
